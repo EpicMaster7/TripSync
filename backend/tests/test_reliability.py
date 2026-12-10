@@ -108,3 +108,23 @@ def test_item_response_preserves_explicit_utc_offset(users, trip, item_data):
     loaded = alice.get(f"/trips/{trip['id']}/items").json()[0]
     assert loaded["starts_at"].endswith("Z")
     assert loaded["starts_at"] == body["starts_at"]
+
+
+@pytest.mark.asyncio
+async def test_periodic_reconciliation_batches_members_without_leaking_access(monkeypatch):
+    from app.services import broadcast
+
+    calls = []
+
+    def snapshot(factory, trip):
+        calls.append(trip)
+        return {"head": 1, "members": {10, 20}, "events": [{"sequence": 1, "trip_id": trip, "type": "trip.updated"}]}
+
+    monkeypatch.setattr(broadcast, "read_stream", snapshot)
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    hub = Hub(None)
+    results = await asyncio.gather(*(hub.reconcile(1, uid, 0) for uid in [10, 20, 999] * 20))
+    assert calls == [1]
+    assert all(result is None for result in results[2::3])
+    assert all(result["events"][0]["sequence"] == 1 for result in results[0::3])
+    assert (await hub.reconcile(1, 10, 2)) == {"head": 2, "events": [], "reset": False}

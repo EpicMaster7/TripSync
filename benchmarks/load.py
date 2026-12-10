@@ -228,6 +228,7 @@ async def run(args):
             },
             "configuration": {
                 "connections": args.connections,
+                "authenticated_users": 1,
                 "duration_s": args.duration,
                 "offered_writes_per_s": args.rate,
                 "drain_s": args.drain,

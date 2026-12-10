@@ -97,12 +97,16 @@ async def ws_trip(ws: WebSocket, trip_id: int):
     queue = hub.join(trip_id)
     cursor = after
 
-    async def catch_up():
+    async def catch_up(shared=False):
         nonlocal cursor
         if not read_session(token):
             await ws.close(code=1008)
             return False
-        result = await asyncio.to_thread(read_events, hub.factory, trip_id, info["uid"], cursor)
+        result = (
+            await hub.reconcile(trip_id, info["uid"], cursor)
+            if shared
+            else await asyncio.to_thread(read_events, hub.factory, trip_id, info["uid"], cursor)
+        )
         if result is None:
             await ws.close(code=1008)
             return False
@@ -154,7 +158,7 @@ async def ws_trip(ws: WebSocket, trip_id: int):
                 await ws.close(code=1008)
                 return
             if time.monotonic() >= next_check:
-                if not await catch_up():
+                if not await catch_up(shared=True):
                     return
                 next_check = time.monotonic() + interval
             if waiter in done:

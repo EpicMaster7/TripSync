@@ -9,7 +9,9 @@ def lock_trip(db, trip_id):
     # All itinerary writers acquire this lock before item locks. Besides consistent
     # lock ordering, this makes sequence allocation follow transaction commit order.
     # NO KEY UPDATE permits concurrent FK checks while serializing trip writers.
-    trip = db.scalar(select(Trip).where(Trip.id == trip_id).with_for_update(key_share=True).execution_options(populate_existing=True))
+    trip = db.scalar(
+        select(Trip).where(Trip.id == trip_id).with_for_update(key_share=True).execution_options(populate_existing=True)
+    )
     if trip is None:
         raise HTTPException(404, "Trip not found")
     return trip
@@ -43,3 +45,19 @@ def read_events(factory, trip_id, user_id, after, limit=500):
         # Supports future retention without silently jumping past missing history.
         reset = len(events) != head - after
         return {"head": head, "events": [] if reset else [e.payload for e in events], "reset": reset}
+
+
+def read_stream(factory, trip_id, limit=500):
+    """One bounded reconciliation snapshot per active trip, shared by its sockets."""
+    with factory() as db:
+        trip = db.get(Trip, trip_id)
+        if trip is None:
+            return None
+        head = trip.event_sequence
+        members = set(db.scalars(select(TripMember.user_id).join(User).where(TripMember.trip_id == trip_id)))
+        events = db.scalars(
+            select(TripEvent)
+            .where(TripEvent.trip_id == trip_id, TripEvent.sequence > max(0, head - limit), TripEvent.sequence <= head)
+            .order_by(TripEvent.sequence)
+        ).all()
+        return {"head": head, "members": members, "events": [e.payload for e in events]}
