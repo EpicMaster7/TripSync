@@ -1,0 +1,884 @@
+[
+  {
+    "label": "baseline-20-trial-1",
+    "timestamp_utc": "2026-12-10T00:58:38.174205+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 20,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 20,
+      "established": 20,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.0,
+      "throughput_per_s": 20.0,
+      "latency_ms": {
+        "p50": 6.844,
+        "p95": 8.41,
+        "p99": 9.247
+      }
+    },
+    "delivery": {
+      "expected": 8000,
+      "received_unique": 4000,
+      "within_deadline": 4000,
+      "missing": 4000,
+      "error_rate": 0.5,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 5.79,
+        "p95": 7.162,
+        "p99": 7.911
+      },
+      "throughput_per_s": 199.998,
+      "observed_window_s": 23.003
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.665,
+      "p95": 1.093,
+      "p99": 1.127
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "463b4c997fa795417dbadebe9058c16156bc83c3"
+  },
+  {
+    "label": "improved-20-trial-1",
+    "timestamp_utc": "2026-12-10T00:59:04.181915+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 20,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 20,
+      "established": 20,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.001,
+      "throughput_per_s": 19.999,
+      "latency_ms": {
+        "p50": 8.732,
+        "p95": 11.048,
+        "p99": 12.954
+      }
+    },
+    "delivery": {
+      "expected": 8000,
+      "received_unique": 8000,
+      "within_deadline": 8000,
+      "missing": 0,
+      "error_rate": 0.0,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 22.408,
+        "p95": 35.182,
+        "p99": 37.279
+      },
+      "throughput_per_s": 399.984,
+      "observed_window_s": 23.004
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.722,
+      "p95": 1.767,
+      "p99": 1.997
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "b704be51616ecbe4d4030a0acd989a1a63530e15"
+  },
+  {
+    "label": "improved-200-trial-1",
+    "timestamp_utc": "2026-12-10T00:59:30.698291+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 200,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 200,
+      "established": 200,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.001,
+      "throughput_per_s": 19.999,
+      "latency_ms": {
+        "p50": 9.692,
+        "p95": 12.041,
+        "p99": 25.913
+      }
+    },
+    "delivery": {
+      "expected": 80000,
+      "received_unique": 80000,
+      "within_deadline": 80000,
+      "missing": 0,
+      "error_rate": 0.0,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 27.118,
+        "p95": 42.587,
+        "p99": 49.06
+      },
+      "throughput_per_s": 3999.817,
+      "observed_window_s": 23.004
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.686,
+      "p95": 1.791,
+      "p99": 2.073
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "b704be51616ecbe4d4030a0acd989a1a63530e15"
+  },
+  {
+    "label": "improved-20-trial-2",
+    "timestamp_utc": "2026-12-10T00:59:56.633865+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 20,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 20,
+      "established": 20,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.002,
+      "throughput_per_s": 19.998,
+      "latency_ms": {
+        "p50": 8.912,
+        "p95": 10.905,
+        "p99": 13.056
+      }
+    },
+    "delivery": {
+      "expected": 8000,
+      "received_unique": 8000,
+      "within_deadline": 8000,
+      "missing": 0,
+      "error_rate": 0.0,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 22.385,
+        "p95": 35.024,
+        "p99": 37.039
+      },
+      "throughput_per_s": 399.962,
+      "observed_window_s": 23.005
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.668,
+      "p95": 1.564,
+      "p99": 2.1
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "b704be51616ecbe4d4030a0acd989a1a63530e15"
+  },
+  {
+    "label": "baseline-20-trial-2",
+    "timestamp_utc": "2026-12-10T01:00:22.258826+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 20,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 20,
+      "established": 20,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.0,
+      "throughput_per_s": 20.0,
+      "latency_ms": {
+        "p50": 7.173,
+        "p95": 8.529,
+        "p99": 8.912
+      }
+    },
+    "delivery": {
+      "expected": 8000,
+      "received_unique": 4000,
+      "within_deadline": 4000,
+      "missing": 4000,
+      "error_rate": 0.5,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 6.057,
+        "p95": 7.308,
+        "p99": 7.829
+      },
+      "throughput_per_s": 199.995,
+      "observed_window_s": 23.004
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.692,
+      "p95": 1.082,
+      "p99": 1.159
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "463b4c997fa795417dbadebe9058c16156bc83c3"
+  },
+  {
+    "label": "improved-200-trial-2",
+    "timestamp_utc": "2026-12-10T01:00:48.730233+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 200,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 200,
+      "established": 200,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.001,
+      "throughput_per_s": 19.999,
+      "latency_ms": {
+        "p50": 10.094,
+        "p95": 12.324,
+        "p99": 21.528
+      }
+    },
+    "delivery": {
+      "expected": 80000,
+      "received_unique": 80000,
+      "within_deadline": 80000,
+      "missing": 0,
+      "error_rate": 0.0,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 28.14,
+        "p95": 43.868,
+        "p99": 50.135
+      },
+      "throughput_per_s": 3999.776,
+      "observed_window_s": 23.004
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.675,
+      "p95": 1.788,
+      "p99": 2.073
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "b704be51616ecbe4d4030a0acd989a1a63530e15"
+  },
+  {
+    "label": "baseline-20-trial-3",
+    "timestamp_utc": "2026-12-10T01:01:14.396116+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 20,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 20,
+      "established": 20,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.001,
+      "throughput_per_s": 19.999,
+      "latency_ms": {
+        "p50": 6.974,
+        "p95": 7.774,
+        "p99": 8.296
+      }
+    },
+    "delivery": {
+      "expected": 8000,
+      "received_unique": 4000,
+      "within_deadline": 4000,
+      "missing": 4000,
+      "error_rate": 0.5,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 5.89,
+        "p95": 6.62,
+        "p99": 7.105
+      },
+      "throughput_per_s": 199.995,
+      "observed_window_s": 23.004
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.62,
+      "p95": 1.104,
+      "p99": 1.141
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "463b4c997fa795417dbadebe9058c16156bc83c3"
+  },
+  {
+    "label": "improved-20-trial-3",
+    "timestamp_utc": "2026-12-10T01:01:40.266844+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 20,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 20,
+      "established": 20,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.0,
+      "throughput_per_s": 20.0,
+      "latency_ms": {
+        "p50": 9.051,
+        "p95": 11.266,
+        "p99": 14.104
+      }
+    },
+    "delivery": {
+      "expected": 8000,
+      "received_unique": 8000,
+      "within_deadline": 8000,
+      "missing": 0,
+      "error_rate": 0.0,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 23.414,
+        "p95": 35.605,
+        "p99": 39.178
+      },
+      "throughput_per_s": 399.995,
+      "observed_window_s": 23.004
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.72,
+      "p95": 1.804,
+      "p99": 2.079
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "b704be51616ecbe4d4030a0acd989a1a63530e15"
+  },
+  {
+    "label": "improved-200-trial-3",
+    "timestamp_utc": "2026-12-10T01:02:06.793270+00:00",
+    "environment": {
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "python": "3.12.16",
+      "workers": 2,
+      "redis": "7.4.12",
+      "cpu_count": 4,
+      "postgresql": "16.16"
+    },
+    "configuration": {
+      "connections": 200,
+      "authenticated_users": 1,
+      "duration_s": 20.0,
+      "offered_writes_per_s": 20,
+      "drain_s": 3
+    },
+    "connections": {
+      "attempted": 200,
+      "established": 200,
+      "failed": 0,
+      "errors": []
+    },
+    "writes": {
+      "attempted": 400,
+      "successful": 400,
+      "errors": [],
+      "error_rate": 0.0,
+      "elapsed_s": 20.001,
+      "throughput_per_s": 19.999,
+      "latency_ms": {
+        "p50": 10.422,
+        "p95": 12.97,
+        "p99": 15.871
+      }
+    },
+    "delivery": {
+      "expected": 80000,
+      "received_unique": 80000,
+      "within_deadline": 80000,
+      "missing": 0,
+      "error_rate": 0.0,
+      "duplicates": 0,
+      "read_errors": [],
+      "latency_ms": {
+        "p50": 27.718,
+        "p95": 43.763,
+        "p99": 50.117
+      },
+      "throughput_per_s": 3999.721,
+      "observed_window_s": 23.005
+    },
+    "generator_schedule_lag_ms": {
+      "p50": 0.654,
+      "p95": 1.77,
+      "p99": 2.108
+    },
+    "conflict_rounds": [
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      },
+      {
+        "writers": 20,
+        "winners": 1,
+        "conflicts": 19,
+        "correct": true
+      }
+    ],
+    "conflict_correctness": true,
+    "notes": [
+      "Latency is request-start to WebSocket receipt, delivered samples only.",
+      "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+      "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+    ],
+    "revision": "b704be51616ecbe4d4030a0acd989a1a63530e15"
+  }
+]
