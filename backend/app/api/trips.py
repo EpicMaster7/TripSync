@@ -8,7 +8,7 @@ from ..auth import current_user
 from ..db import get_db
 from ..models import Trip, TripInvite, TripMember, User, utcnow
 from ..schemas import TripFields, TripOut, TripPatch
-from ..services.broadcast import hub
+from ..services.events import lock_trip, record_event
 
 router=APIRouter()
 
@@ -34,19 +34,21 @@ def get_trip(trip_id: int, user: User=Depends(current_user), db: Session=Depends
     return membership(db,trip_id,user)
 
 @router.patch('/trips/{trip_id}', response_model=TripOut)
-async def patch_trip(trip_id: int, data: TripPatch, user: User=Depends(current_user), db: Session=Depends(get_db)):
-    trip = membership(db,trip_id,user,owner=True)
+def patch_trip(trip_id: int, data: TripPatch, user: User=Depends(current_user), db: Session=Depends(get_db)):
+    membership(db,trip_id,user,owner=True)
+    trip = lock_trip(db, trip_id)
     changes={k:v for k,v in data.model_dump(exclude_unset=True).items() if v is not None}
     if changes.get('end_date',trip.end_date) < changes.get('start_date',trip.start_date):
         raise HTTPException(422,'End date precedes start date')
     for key,value in changes.items(): setattr(trip,key,value)
+    record_event(db,trip_id,{'type':'trip.updated','fields':data.model_dump(exclude_unset=True, mode='json')})
     db.commit(); db.refresh(trip)
-    await hub.emit(trip_id,{'type':'trip.updated','trip_id':trip_id,'fields':data.model_dump(exclude_unset=True, mode='json')})
     return trip
 
 @router.delete('/trips/{trip_id}', status_code=204)
 def delete_trip(trip_id:int,user:User=Depends(current_user),db:Session=Depends(get_db)):
-    trip=membership(db,trip_id,user,owner=True)
+    membership(db,trip_id,user,owner=True)
+    trip=lock_trip(db,trip_id)
     db.delete(trip); db.commit()
 
 @router.post('/trips/{trip_id}/invites',status_code=201)

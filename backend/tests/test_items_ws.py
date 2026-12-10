@@ -7,6 +7,7 @@ def test_items_conflict_authorization_and_ws(users,trip,item_data):
     assert bob.post(f'/invites/{invite}/accept').status_code==200
     assert alice.post(f'/trips/{tid}/items',json={**item_data,'ends_at':item_data['starts_at']}).status_code==422
     with bob.websocket_connect(f'/ws/trips/{tid}',headers={'origin':'http://localhost:5173','cookie':f'tripsync_session={bob.cookies.get("tripsync_session")}' }) as ws:
+        assert ws.receive_json()['type']=='ready'
         response=alice.post(f'/trips/{tid}/items',json=item_data)
         assert response.status_code==201,response.text
         item=response.json()
