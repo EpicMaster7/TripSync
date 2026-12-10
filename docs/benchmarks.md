@@ -12,6 +12,8 @@ Each scenario ran three times, with **20 scheduled mutations/s for 20 seconds**,
 | Improved, matched load | 20/20 | ≈20 | ≈400 | 22.41 ms | 35.18 ms | 37.28 ms | **0%** | 0% |
 | Improved, larger fanout | 200/200 | ≈20 | ≈4,000 | 27.72 ms | 43.76 ms | 50.12 ms | **0%** | 0% |
 
+The original Compose configuration supported one API worker. This comparison deliberately runs both implementations with two workers to expose that scale-out limitation; it does not claim the original single-worker configuration lost half of its events.
+
 The original in-memory hub delivered only to the writing worker's sockets: **4,000 of 8,000 expected notifications per run**. Its low latency describes only the received half, so this is not evidence of a healthier or faster distributed service. The upgrade delivered every expected event at matched load and under 10× the tested connection count.
 
 At 200 connections, the three p95 values were **42.587, 43.868 and 43.763 ms**. The conservative resume statement is **p95 ≤44 ms in these three trials**. Each trial delivered 80,000 distinct notifications; **240,000/240,000** were received across the three runs, with zero duplicates, connection failures, read errors or late deliveries beyond the three-second deadline. Reported HTTP throughput was 19.999 mutations/s in each of these trials. Event delivery throughput ranged from **3,999.721 to 3,999.817/s**. Generator p99 scheduling lag stayed at or below 2.108 ms in this scenario.
