@@ -56,6 +56,7 @@ function TripPage({session}:{session:Session}){
   const [activity,setActivity]=useState<TripEvent[]>([])
   useEffect(()=>{
     if(!tid)return
+    setActivity([])
     let timer:number|undefined
     const changed=()=>{
       window.clearTimeout(timer)

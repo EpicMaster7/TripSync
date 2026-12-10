@@ -8,7 +8,8 @@ from ..models import Trip, TripEvent, TripMember, User
 def lock_trip(db, trip_id):
     # All itinerary writers acquire this lock before item locks. Besides consistent
     # lock ordering, this makes sequence allocation follow transaction commit order.
-    trip = db.scalar(select(Trip).where(Trip.id == trip_id).with_for_update().execution_options(populate_existing=True))
+    # NO KEY UPDATE permits concurrent FK checks while serializing trip writers.
+    trip = db.scalar(select(Trip).where(Trip.id == trip_id).with_for_update(key_share=True).execution_options(populate_existing=True))
     if trip is None:
         raise HTTPException(404, "Trip not found")
     return trip
