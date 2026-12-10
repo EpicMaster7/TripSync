@@ -61,6 +61,8 @@ jobs:
           curl --fail http://localhost:5173/health
           curl --fail http://localhost:5173/ready
           curl --fail http://localhost:5173/ | grep 'TripSync'
+          curl --fail -H 'Accept: text/html' http://localhost:5173/trips/1 | grep 'TripSync'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/trips/1)" = 401
           docker compose exec -T -e DEMO_PASSWORD=ci-demo-password backend python -m app.demo_seed
       - name: Logs and cleanup
         if: always()

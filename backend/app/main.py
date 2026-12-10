@@ -99,15 +99,20 @@ async def ws_trip(ws: WebSocket, trip_id: int):
 
     async def catch_up():
         nonlocal cursor
+        if not read_session(token):
+            await ws.close(code=1008)
+            return False
         result = await asyncio.to_thread(read_events, hub.factory, trip_id, info["uid"], cursor)
         if result is None:
             await ws.close(code=1008)
             return False
         if result["reset"]:
-            await ws.send_json({"type": "resync.required", "sequence": result["head"], "trip_id": trip_id})
+            await asyncio.wait_for(
+                ws.send_json({"type": "resync.required", "sequence": result["head"], "trip_id": trip_id}), timeout=5
+            )
         else:
             for event in result["events"]:
-                await ws.send_json(event)
+                await asyncio.wait_for(ws.send_json(event), timeout=5)
                 REPLAYED.inc()
         cursor = result["head"]
         return True
@@ -145,6 +150,9 @@ async def ws_trip(ws: WebSocket, trip_id: int):
                 await asyncio.gather(waiter, return_exceptions=True)
             if receiver in done:
                 break
+            if not read_session(token):
+                await ws.close(code=1008)
+                return
             if time.monotonic() >= next_check:
                 if not await catch_up():
                     return

@@ -234,3 +234,37 @@ async def test_commit_without_redis_delivery_is_reconciled(cluster):
             event = await receive(ws)
             assert event["sequence"] == 1 and event["fields"]["name"] == "Recovered"
             assert (await a.get(f"/trips/{tid}")).json()["name"] == "Recovered"
+
+
+async def test_remote_sync_advisory_lock_skips_contender(cluster):
+    async with account(cluster) as (a, b, tid):
+        body = (cluster["root"] / "demo/seattle.ics").read_text()
+        assert (
+            await a.put(
+                f"/trips/{tid}/calendar-import/locking", content=body, headers={"Content-Type": "text/calendar"}
+            )
+        ).status_code == 200
+        engine = create_engine(cluster["database"])
+        with engine.connect() as db:
+            sid = db.scalar(text("SELECT id FROM calendar_subscriptions WHERE trip_id=:id"), {"id": tid})
+            assert db.scalar(text("SELECT pg_try_advisory_xact_lock(71829,:id)"), {"id": sid})
+            code = """import asyncio, os
+from app.db import SessionLocal
+from app.models import CalendarSubscription
+from app.services import trip_sync
+async def forbidden(*args): raise AssertionError('Contender must not fetch')
+trip_sync.fetch_feed = forbidden
+with SessionLocal() as db:
+    run=asyncio.run(trip_sync.sync_subscription(db,db.get(CalendarSubscription,int(os.environ['SUB_ID']))))
+    assert run.status=='skipped',run.status
+"""
+            result = await asyncio.to_thread(
+                subprocess.run,
+                [sys.executable, "-c", code],
+                cwd=cluster["root"] / "backend",
+                env={**cluster["env"], "SUB_ID": str(sid)},
+                capture_output=True,
+                text=True,
+            )
+            assert result.returncode == 0, result.stderr
+        engine.dispose()

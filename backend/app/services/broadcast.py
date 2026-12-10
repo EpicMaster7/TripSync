@@ -23,6 +23,7 @@ class Hub:
         self.factory = factory
         self.clients = defaultdict(set)
         self.tasks = []
+        self.overflowed = set()
         self.url = os.getenv("REDIS_URL", "")
         self.redis = Redis.from_url(self.url, socket_timeout=1, socket_connect_timeout=1) if self.url else None
         self.async_redis = AsyncRedis.from_url(self.url, socket_connect_timeout=1) if self.url else None
@@ -52,13 +53,17 @@ class Hub:
 
     def leave(self, trip_id, queue):
         self.clients[trip_id].discard(queue)
+        self.overflowed.discard(queue)
         if not self.clients[trip_id]:
             del self.clients[trip_id]
         SOCKETS.dec()
 
     def deliver(self, payload):
         for queue in tuple(self.clients.get(payload["trip_id"], ())):
+            if queue in self.overflowed:
+                continue
             if queue.full():
+                self.overflowed.add(queue)
                 while not queue.empty():
                     queue.get_nowait()
                 queue.put_nowait({"type": "overflow"})

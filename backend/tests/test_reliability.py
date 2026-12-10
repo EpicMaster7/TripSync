@@ -48,8 +48,63 @@ async def test_slow_consumer_queue_is_bounded(monkeypatch):
     monkeypatch.delenv("REDIS_URL", raising=False)
     hub = Hub(None)
     queue = hub.join(1)
-    for sequence in range(1, 4):
+    for sequence in range(1, 40):
         hub.deliver({"trip_id": 1, "sequence": sequence, "type": "item.updated"})
     assert queue.qsize() == 1 and (await queue.get())["type"] == "overflow"
     hub.leave(1, queue)
     assert not hub.clients
+
+
+def test_failed_redis_publish_leaves_durable_event_pending(db, monkeypatch):
+    from datetime import date
+    from sqlalchemy.orm import sessionmaker
+    from app.models import User, utcnow
+
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    user = User(email="outbox@example.test", name="Outbox", password_hash="unused")
+    db.add(user)
+    db.flush()
+    trip = Trip(
+        name="Outbox",
+        destination="Seattle",
+        timezone="UTC",
+        start_date=date(2026, 11, 1),
+        end_date=date(2026, 11, 2),
+        owner_id=user.id,
+        event_sequence=1,
+    )
+    db.add(trip)
+    db.flush()
+    db.add(
+        TripEvent(
+            trip_id=trip.id,
+            sequence=1,
+            payload={"trip_id": trip.id, "sequence": 1, "type": "trip.updated"},
+            created_at=utcnow(),
+        )
+    )
+    db.commit()
+
+    class BrokenRedis:
+        def publish(self, *args):
+            raise ConnectionError("simulated transport loss")
+
+    hub = Hub(sessionmaker(bind=db.bind, expire_on_commit=False))
+    hub.redis = BrokenRedis()
+    with pytest.raises(ConnectionError):
+        hub.publish_batch()
+    db.expire_all()
+    assert db.get(TripEvent, (trip.id, 1)).published_at is None
+    hub.redis = None
+    assert len(hub.publish_batch()) == 1
+    db.expire_all()
+    assert db.get(TripEvent, (trip.id, 1)).published_at is not None
+    assert hub.publish_batch() == []
+
+
+def test_item_response_preserves_explicit_utc_offset(users, trip, item_data):
+    alice, _ = users
+    body = alice.post(f"/trips/{trip['id']}/items", json=item_data).json()
+    loaded = alice.get(f"/trips/{trip['id']}/items").json()[0]
+    assert loaded["starts_at"].endswith("Z")
+    assert loaded["starts_at"] == body["starts_at"]

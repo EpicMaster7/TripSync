@@ -100,6 +100,10 @@ def execute(root, database, redis_url, label, connections, baseline, duration, o
             + (["--baseline"] if baseline else [])
         )
         report = asyncio.run(run(args))
+        from redis import Redis
+
+        with Redis.from_url(redis_url) as redis:
+            report["environment"]["redis"] = redis.info("server")["redis_version"]
         report["environment"].update({"cpu_count": os.cpu_count(), "postgresql": None})
         with engine.connect() as db:
             report["environment"]["postgresql"] = db.scalar(text("SHOW server_version"))
