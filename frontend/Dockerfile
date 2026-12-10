@@ -1,6 +1,10 @@
-FROM node:22-alpine
+FROM node:22-alpine AS build
 WORKDIR /web
-COPY package.json ./
-RUN npm install --no-audit --no-fund
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
-CMD ["npm","run","dev"]
+RUN npm run build
+FROM nginx:1.28-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /web/dist /usr/share/nginx/html
+EXPOSE 80

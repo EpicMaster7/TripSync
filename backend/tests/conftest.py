@@ -11,8 +11,8 @@ from app.db import Base, get_db
 from app.main import app
 
 @pytest.fixture
-def db():
-    engine=create_engine('sqlite://',connect_args={'check_same_thread':False},poolclass=StaticPool)
+def db(tmp_path):
+    engine=create_engine(f'sqlite:///{tmp_path}/test.db',connect_args={'check_same_thread':False})
     Base.metadata.create_all(engine)
     factory=sessionmaker(bind=engine,expire_on_commit=False)
     with factory() as session: yield session
@@ -20,16 +20,22 @@ def db():
 
 @pytest.fixture
 def client(db):
-    def db_override(): yield db
+    factory=sessionmaker(bind=db.bind,expire_on_commit=False)
+    def db_override():
+        with factory() as session: yield session
+    app.state.session_factory=factory
     app.dependency_overrides[get_db]=db_override
     with TestClient(app, base_url='http://localhost:5173') as c:
         yield c
     app.dependency_overrides.clear()
+    del app.state.session_factory
 
 @pytest.fixture
 def users(client):
     alice=TestClient(client.app,base_url='http://localhost:5173')
     bob=TestClient(client.app,base_url='http://localhost:5173')
+    alice.portal = client.portal
+    bob.portal = client.portal
     for c,name in [(alice,'alice'),(bob,'bob')]:
         assert c.post('/auth/register',json={'name':name,'email':f'{name}@example.test','password':'long-password-123'}).status_code==201
         c.headers['x-csrf-token']=c.get('/me').json()['csrf_token']

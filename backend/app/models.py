@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, Index
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, Index, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .db import Base
 
@@ -22,6 +22,7 @@ class Trip(Base):
     start_date: Mapped[datetime] = mapped_column(Date)
     end_date: Mapped[datetime] = mapped_column(Date)
     owner_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    event_sequence: Mapped[int] = mapped_column(Integer, default=0, server_default='0')
     members = relationship('TripMember', cascade='all, delete-orphan', passive_deletes=True)
     items = relationship('ItineraryItem', cascade='all, delete-orphan', passive_deletes=True)
     subscriptions = relationship('CalendarSubscription', cascade='all, delete-orphan', passive_deletes=True)
@@ -87,3 +88,25 @@ class SyncRun(Base):
     updated: Mapped[int] = mapped_column(Integer, default=0)
     deleted: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class TripEvent(Base):
+    """Transactional outbox and replay log, ordered by each trip's commit lock."""
+    __tablename__ = 'trip_events'
+    __table_args__ = (Index('ix_events_pending', 'published_at', 'created_at'),)
+    trip_id: Mapped[int] = mapped_column(ForeignKey('trips.id', ondelete='CASCADE'), primary_key=True)
+    sequence: Mapped[int] = mapped_column(primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class MutationReceipt(Base):
+    """Successful item mutation response; the unique key also serializes retries."""
+    __tablename__ = 'mutation_receipts'
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), primary_key=True)
+    key: Mapped[str] = mapped_column(String(128), primary_key=True)
+    request_hash: Mapped[str] = mapped_column(String(64))
+    status: Mapped[int] = mapped_column(Integer, default=0)
+    body: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -1,0 +1,71 @@
+# Run from repository root: docker compose --env-file .env -f deploy/compose.yml up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tripsync
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a random hex password}
+      POSTGRES_DB: tripsync
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U tripsync -d tripsync']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save '' --appendonly no
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: ../backend
+    command: alembic upgrade head
+    environment: &api
+      DATABASE_URL: postgresql+psycopg://tripsync:${POSTGRES_PASSWORD}@db:5432/tripsync
+      REDIS_URL: redis://redis:6379/0
+      SESSION_SECRET: ${SESSION_SECRET:?Set a random session secret}
+      APP_ORIGIN: https://${SITE_ADDRESS:?Set a publicly resolvable hostname}
+      COOKIE_SECURE: 'true'
+    depends_on:
+      db: {condition: service_healthy}
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    environment: *api
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 20
+  scheduler:
+    build: ../backend
+    restart: unless-stopped
+    command: python -m app.scheduler
+    environment: *api
+    depends_on:
+      backend: {condition: service_healthy}
+  frontend:
+    build: ../frontend
+    restart: unless-stopped
+    depends_on:
+      backend: {condition: service_healthy}
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    ports: ['80:80', '443:443']
+    volumes: ['./Caddyfile:/etc/caddy/Caddyfile:ro', 'caddy_data:/data', 'caddy_config:/config']
+    depends_on: [frontend]
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

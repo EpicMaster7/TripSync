@@ -1,0 +1,40 @@
+name: Reproducible benchmarks
+on:
+  workflow_dispatch:
+  push:
+    branches: ['codex/distributed-collaboration']
+    paths: ['backend/**', 'benchmarks/*.py', '.github/workflows/benchmark.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: tripsync, POSTGRES_PASSWORD: test, POSTGRES_DB: tripsync}
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U tripsync -d tripsync" --health-interval 3s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Compare unchanged baseline, matched load and 200 connections
+        env:
+          DATABASE_URL: postgresql+psycopg://tripsync:test@localhost:5432/tripsync
+          REDIS_URL: redis://localhost:6379/0
+        run: |
+          python benchmarks/compare.py --repeats 3 --duration 20
+          pip freeze > benchmarks/results/python-environment.txt
+          uname -a > benchmarks/results/host.txt
+          lscpu >> benchmarks/results/host.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: benchmark-results, path: benchmarks/results/, retention-days: 30}

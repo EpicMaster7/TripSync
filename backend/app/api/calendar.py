@@ -7,7 +7,7 @@ from ..models import CalendarSubscription,SyncRun,User,Trip,utcnow
 from ..schemas import Subscribe,SubscriptionOut,RunOut
 from ..services.calendar_feed import checked_url, FeedError, MAX_BYTES, parse_calendar
 from ..services.trip_sync import sync_subscription,apply_events
-from ..services.broadcast import hub
+from ..services.events import lock_trip, record_event
 from .trips import membership
 
 router=APIRouter()
@@ -39,7 +39,6 @@ async def sync(trip_id:int,user:User=Depends(current_user),db:Session=Depends(ge
     runs=[]
     for sub in subs:
         run=await sync_subscription(db,sub);runs.append(run)
-        await hub.emit(trip_id,{'type':'sync.completed','trip_id':trip_id,'subscription_id':sub.id,'run_id':run.id,'status':run.status,'created':run.created,'updated':run.updated,'deleted':run.deleted})
     return runs
 
 @router.get('/trips/{trip_id}/sync-runs',response_model=list[RunOut])
@@ -63,6 +62,7 @@ async def manual_ics_import(trip_id:int,feed_name:str,request:Request,user:User=
     body=b''.join(pieces)
     try: events=parse_calendar(body)
     except FeedError as exc: raise HTTPException(422,str(exc))
+    lock_trip(db, trip_id)
     url=f'manual://{feed_name}'
     sub=db.scalar(select(CalendarSubscription).where(CalendarSubscription.trip_id==trip_id,CalendarSubscription.url==url))
     if not sub:
@@ -73,8 +73,8 @@ async def manual_ics_import(trip_id:int,feed_name:str,request:Request,user:User=
     apply_events(db,sub,events,run)
     sub.status='healthy';sub.error=None;sub.last_fetched_at=utcnow()
     run.finished_at=utcnow()
-    db.commit();db.refresh(run)
-    await hub.emit(trip_id,{'type':'sync.completed','trip_id':trip_id,'subscription_id':sub.id,
+    record_event(db,trip_id,{'type':'sync.completed','trip_id':trip_id,'subscription_id':sub.id,
                             'run_id':run.id,'status':run.status,'created':run.created,
                             'updated':run.updated,'deleted':run.deleted})
+    db.commit();db.refresh(run)
     return run

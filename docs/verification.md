@@ -1,44 +1,32 @@
-# Execution and verification record, October 13, 2026
+# Execution and verification — December 9, 2026 (Pacific)
 
-This is a **new implementation** from the provided TripSync specification. An original TripSync implementation was not found in the GitHub repositories visible to the connected account. None of the files in this project were copied from a previous implementation, and no performance claims or screenshot captures are asserted.
+This upgrade starts from `EpicMaster7/TripSync` commit `463b4c9`. All 50 tracked files were inventoried and read before code changes. The original 21 backend tests passed before implementation. Work is on `codex/distributed-collaboration`; the React/FastAPI architecture and existing feature routes were retained.
 
-## Actually executed in the authoring environment
+## Executed checks
 
-| Command/check | Result | Scope |
+| Check | Result | Evidence / scope |
 |---|---|---|
-| `cd backend && PYTHONPATH=. pytest -q tests` | **19 passed, 1 skipped** | Python 3.13, FastAPI TestClient with SQLite in-memory database; parser test skipped because `icalendar` is unavailable |
-| `cd backend && python -m compileall -q app` | Success | Python syntax for backend package |
-| `cd backend && DATABASE_URL=sqlite:////mnt/data/tripsync/backend/migration_check.db alembic upgrade head` | Success | SQLite migration from empty DB |
-| `cd backend && ... alembic current` | `0001 (head)` | Migration recorded at head revision |
-| `cd backend && DEMO_PASSWORD=(temporary local value) DATABASE_URL=(SQLite test DB) python -m app.demo_seed` | Executed twice; both printed the same fictional trip ID and accounts | Idempotent SQLite demo seed; test DB **excluded** from deliverable |
-| TypeScript compiler `createSourceFile` parse for frontend `.ts/.tsx` | 0 parse diagnostics | TypeScript/JSX syntax only, **not typechecking** |
-| YAML parser load for `docker-compose.yml` | Successfully parsed four services | Syntax/config structure only |
+| Original backend suite | 21 passed | Unchanged baseline; Python 3.13 locally |
+| Final local regression suite | 28 passed | SQLite, real parser, transactional receipts/outbox, bounded queues and reconciliation authorization |
+| PostgreSQL + Redis integration and regressions | **35 passed** | [CI run at implementation `b704be5`](https://github.com/EpicMaster7/TripSync/actions/runs/48444278628); Python 3.12; two separate Uvicorn processes |
+| PostgreSQL migration | Passed | Fresh `0001`, upgrade `0002`, schema comparison, downgrade to `0001`, re-upgrade |
+| SQLite migration | Passed | Empty database to head and schema comparison locally |
+| Backend and benchmark lint | Passed | Ruff across app, tests, integration and load harness |
+| Frontend | Typecheck + production build passed | Locked npm installation; React Router patched to 7.18.5; production npm audit returned zero reported vulnerabilities at execution time |
+| Docker Compose | Built and smoke-tested in CI | PostgreSQL, Redis, migrations, two API workers, scheduler, Nginx/React; health/readiness, direct HTML trip navigation, API authorization and fictional seed |
+| Two-tab browser exercise | Passed locally | Live update/activity feed; stale edit 409; draft retained; comparison shown; explicit draft reapply propagated to other tab; direct URL/reload verified |
+| Load comparison | Executed; results linked separately | [Benchmark methodology and measurements](benchmarks.md), per-run JSON and environment artifacts |
 
-## Attempted but not verified
+The distributed suite covers cross-worker delivery, ordered reconnect replay, duplicate suppression, 20-writer races, update/delete races, concurrent same-key creates and retries, key/payload mismatch, nonmember rejection, active membership revocation, scheduler-process outbox events, skipped overlapping feed syncs, invalid cursors, and reconciliation of an intentionally missed Pub/Sub delivery. Regression tests additionally inject a failed Redis publish and verify the durable event remains pending, exercise missing-history reset, and verify bounded slow-consumer queues.
 
-- `npm run typecheck` was attempted, but `react`, its type declarations, TanStack Query, React Router and Vite packages were unavailable in the local environment. A real frontend type check/build was **not completed**.
-- Dependency installation using `pip install` was attempted. Package registry/DNS access failed. The maintained iCalendar parser, APScheduler and psycopg packages were unavailable locally; real parser, scheduler and PostgreSQL integrations **have not been executed**.
-- Docker CLI/daemon was unavailable. `docker compose up --build` was **not run**.
-- Remote HTTPS feed fetches, TLS SNI pinning, ETag requests, 30-minute scheduled execution, multi-browser visuals, screenshot recording and GitHub Actions were **not verified live**.
-- GitHub integration could read/write accessible repositories but did not provide creation of a new private repository. No existing TripSync repository was accessible, so **nothing was pushed**. The complete source and local commit history are in the supplied artifacts, ready for a private remote.
+The browser exercise used two tabs with a shared fictional session, SQLite and a real local Redis server. It is UI evidence, not the PostgreSQL performance measurement. Separate-user membership and multi-process behavior are covered by the automated suite.
 
-## Remaining verification checklist
+## Environment limits and remaining work
 
-- [x] Auth, CSRF, invite expiry and membership checks exercised via API tests
-- [x] Two clients and authenticated WebSocket test exercised with FastAPI TestClient
-- [x] Optimistic version conflict/deletion checks
-- [x] DST offset ordering checks
-- [x] Mocked fetch idempotence, event update, safe removal, and timeout preservation tests
-- [x] Manual import upsert/remove/error preservation tests with parser mocked
-- [x] SSRF URL and private-DNS rejection tests
-- [x] Alembic SQLite migration and seed
-- [ ] Real `.ics` parser tests with installed `icalendar`
-- [ ] PostgreSQL 16 backed integration test
-- [ ] Frontend package installation, `tsc` typecheck and Vite build
-- [ ] Docker Compose startup with real scheduler
-- [ ] Two independent actual browser windows, screenshots and live remote feed
-- [ ] Private GitHub remote push, PR and GitHub Actions success
+- The local macOS sandbox blocked PostgreSQL's shared-memory initialization, and Docker was not installed locally. Actual PostgreSQL/Compose/load execution therefore used GitHub-hosted Linux runners. Local attempts were not relabeled as successful PostgreSQL runs.
+- Benchmarks are repeatable synthetic workloads on one host. They do not establish WAN/TLS latency, maximum sustainable capacity, thousands of distinct users, a long-running soak, production adoption or deployed availability.
+- Public deployment configuration is prepared. Domain provisioning, internet ingress, TLS certificate issuance and a real public deployment have not been executed.
+- External calendar TLS/DNS-rebinding integration and a 30-minute wall-clock scheduler soak were not exercised. Parser, SSRF validation, fixture-backed sync, scheduler-process event delivery and feed locking were tested.
+- There is no database replication/failover setup, server-side session revocation, password reset, automatic conflict merge or event/receipt retention job.
 
-## Execution environment
-
-Python 3.13.5 (project Docker image targets Python 3.12), Node 22.16.0, npm 10.9.2. Python tests used globally preinstalled FastAPI / SQLAlchemy / pytest / httpx / Argon2 packages, not the full pinned production dependency set. No genuine third-party services or credentials were used for tests.
+Earlier October implementation notes were superseded by this execution record; no fabricated benchmark, adoption or deployment claim is included.

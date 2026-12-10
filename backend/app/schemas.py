@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
@@ -103,6 +103,12 @@ class ItemOut(Out):
     owner_id: int | None
     source: str
     version: int
+
+    @field_validator('starts_at', 'ends_at')
+    @classmethod
+    def utc_offsets(cls, value):
+        # SQLite loses timezone metadata; all stored timestamps are UTC.
+        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
 
 class Subscribe(BaseModel):
     url: str = Field(min_length=1, max_length=2048)

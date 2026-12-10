@@ -1,0 +1,98 @@
+{
+  "label": "improved-20-trial-2",
+  "timestamp_utc": "2026-12-10T00:59:56.633865+00:00",
+  "environment": {
+    "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+    "python": "3.12.16",
+    "workers": 2,
+    "redis": "7.4.12",
+    "cpu_count": 4,
+    "postgresql": "16.16"
+  },
+  "configuration": {
+    "connections": 20,
+    "authenticated_users": 1,
+    "duration_s": 20.0,
+    "offered_writes_per_s": 20,
+    "drain_s": 3
+  },
+  "connections": {
+    "attempted": 20,
+    "established": 20,
+    "failed": 0,
+    "errors": []
+  },
+  "writes": {
+    "attempted": 400,
+    "successful": 400,
+    "errors": [],
+    "error_rate": 0.0,
+    "elapsed_s": 20.002,
+    "throughput_per_s": 19.998,
+    "latency_ms": {
+      "p50": 8.912,
+      "p95": 10.905,
+      "p99": 13.056
+    }
+  },
+  "delivery": {
+    "expected": 8000,
+    "received_unique": 8000,
+    "within_deadline": 8000,
+    "missing": 0,
+    "error_rate": 0.0,
+    "duplicates": 0,
+    "read_errors": [],
+    "latency_ms": {
+      "p50": 22.385,
+      "p95": 35.024,
+      "p99": 37.039
+    },
+    "throughput_per_s": 399.962,
+    "observed_window_s": 23.005
+  },
+  "generator_schedule_lag_ms": {
+    "p50": 0.668,
+    "p95": 1.564,
+    "p99": 2.1
+  },
+  "conflict_rounds": [
+    {
+      "writers": 20,
+      "winners": 1,
+      "conflicts": 19,
+      "correct": true
+    },
+    {
+      "writers": 20,
+      "winners": 1,
+      "conflicts": 19,
+      "correct": true
+    },
+    {
+      "writers": 20,
+      "winners": 1,
+      "conflicts": 19,
+      "correct": true
+    },
+    {
+      "writers": 20,
+      "winners": 1,
+      "conflicts": 19,
+      "correct": true
+    },
+    {
+      "writers": 20,
+      "winners": 1,
+      "conflicts": 19,
+      "correct": true
+    }
+  ],
+  "conflict_correctness": true,
+  "notes": [
+    "Latency is request-start to WebSocket receipt, delivered samples only.",
+    "Loopback on one host; no TLS, WAN, browser rendering, or capacity ceiling measurement.",
+    "Delivery error rate includes missing messages and messages over the drain deadline; HTTP 409 race responses are expected."
+  ],
+  "revision": "b704be51616ecbe4d4030a0acd989a1a63530e15"
+}
